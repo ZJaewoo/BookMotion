@@ -166,28 +166,525 @@
   .video-modal-info p { font-size:13px; color:rgba(255,255,255,0.6); }
 
   /* GUIDE */
-  .guide-hero { background:linear-gradient(135deg,var(--main) 0%,#3D5166 100%); border-radius:20px; padding:48px; margin-bottom:48px; text-align:center; color:#fff; }
-  .guide-hero h2 { font-family:'Noto Serif KR',serif; font-size:32px; margin-bottom:12px; }
-  .guide-hero h2 em { color:var(--point); font-style:normal; }
-  .guide-hero p { opacity:0.75; font-size:15px; line-height:1.8; }
-  .pipeline { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:16px; margin-bottom:48px; }
-  .pipeline-step { background:var(--card); border-radius:16px; padding:24px 20px; text-align:center; border:1px solid var(--border); transition:all 0.2s; }
-  .pipeline-step:hover { transform:translateY(-3px); box-shadow:0 8px 24px var(--shadow); }
-  .step-num { width:32px; height:32px; background:var(--point); color:var(--main); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:700; margin:0 auto 14px; }
-  .step-tool { font-size:11px; font-weight:700; color:var(--point); letter-spacing:1px; text-transform:uppercase; margin-bottom:6px; }
-  .step-title { font-family:'Noto Serif KR',serif; font-size:15px; font-weight:600; color:var(--main); margin-bottom:8px; }
-  .step-desc { font-size:12px; color:var(--sub); line-height:1.6; }
-  .guide-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:24px; }
-  .guide-card { background:var(--card); border-radius:16px; border:1px solid var(--border); overflow:hidden; }
-  .guide-card-header { background:var(--main); padding:20px 24px; display:flex; align-items:center; gap:14px; }
-  .guide-card-icon { width:44px; height:44px; background:rgba(232,168,124,0.2); border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:22px; }
-  .guide-card-header h3 { font-family:'Noto Serif KR',serif; font-size:17px; color:#fff; }
-  .guide-card-header p { font-size:12px; color:rgba(255,255,255,0.5); margin-top:2px; }
-  .guide-card-body { padding:20px 24px; }
-  .guide-step-list { list-style:none; }
-  .guide-step-list li { display:flex; gap:12px; padding:10px 0; border-bottom:1px solid var(--border); font-size:13px; line-height:1.6; color:var(--text); }
-  .guide-step-list li:last-child { border-bottom:none; }
-  .guide-step-list li .num { min-width:22px; height:22px; background:var(--bg); border:1px solid var(--border); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; color:var(--point); margin-top:1px; }
+  /* ============================================================
+   📋 단계별 상세 가이드 — Guide Section
+   기존 디자인 시스템: #2C3E50 (Navy), #E8A87C (Peach), Noto Serif KR
+   ============================================================ */
+
+/* ── 섹션 래퍼 ── */
+.guide-section {
+  background: linear-gradient(180deg, #1a2535 0%, #1f2f45 60%, #2C3E50 100%);
+  padding: 90px 20px 100px;
+  position: relative;
+  overflow: hidden;
+}
+
+/* 배경 장식 원형 */
+.guide-section::before {
+  content: '';
+  position: absolute;
+  top: -120px;
+  right: -120px;
+  width: 480px;
+  height: 480px;
+  background: radial-gradient(circle, rgba(232,168,124,0.06) 0%, transparent 70%);
+  border-radius: 50%;
+  pointer-events: none;
+}
+.guide-section::after {
+  content: '';
+  position: absolute;
+  bottom: -80px;
+  left: -80px;
+  width: 320px;
+  height: 320px;
+  background: radial-gradient(circle, rgba(232,168,124,0.05) 0%, transparent 70%);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+/* ── 컨테이너 ── */
+.guide-container {
+  max-width: 860px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 1;
+}
+
+/* ── 헤더 ── */
+.guide-header {
+  text-align: center;
+  margin-bottom: 64px;
+}
+
+.guide-eyebrow {
+  display: inline-block;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.25em;
+  color: #E8A87C;
+  background: rgba(232,168,124,0.1);
+  border: 1px solid rgba(232,168,124,0.25);
+  border-radius: 20px;
+  padding: 5px 16px;
+  margin-bottom: 18px;
+}
+
+.guide-title {
+  font-family: 'Noto Serif KR', serif;
+  font-size: clamp(22px, 4vw, 32px);
+  font-weight: 700;
+  color: #f0ece4;
+  margin: 0 0 14px;
+  line-height: 1.3;
+}
+
+.guide-subtitle {
+  font-size: 15px;
+  color: rgba(240,236,228,0.55);
+  margin: 0;
+  line-height: 1.6;
+}
+
+/* ── 그리드 (세로 타임라인 구조) ── */
+.guide-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+/* ── 카드 ── */
+.guide-card {
+  display: grid;
+  grid-template-columns: 80px 1fr;
+  gap: 0 24px;
+  position: relative;
+}
+
+/* ── 카드 왼쪽: 스텝 번호 + 커넥터 ── */
+.guide-card-aside {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 28px;
+}
+
+.step-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.06);
+  border: 1.5px solid rgba(255,255,255,0.15);
+  flex-shrink: 0;
+  transition: all 0.3s ease;
+}
+.step-badge--accent {
+  background: rgba(232,168,124,0.12);
+  border-color: rgba(232,168,124,0.35);
+}
+.step-badge--final {
+  background: linear-gradient(135deg, rgba(232,168,124,0.25), rgba(200,120,60,0.2));
+  border-color: #E8A87C;
+  box-shadow: 0 0 20px rgba(232,168,124,0.2);
+}
+
+.step-label {
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: rgba(240,236,228,0.45);
+  line-height: 1;
+  font-family: 'Courier New', monospace;
+}
+.step-badge--accent .step-label,
+.step-badge--final .step-label {
+  color: rgba(232,168,124,0.75);
+}
+
+.step-num {
+  font-size: 17px;
+  font-weight: 800;
+  color: rgba(240,236,228,0.7);
+  line-height: 1;
+  font-family: 'Courier New', monospace;
+  letter-spacing: -0.02em;
+}
+.step-badge--accent .step-num,
+.step-badge--final .step-num {
+  color: #E8A87C;
+}
+
+/* 타임라인 세로선 */
+.step-connector {
+  flex: 1;
+  width: 1.5px;
+  min-height: 32px;
+  background: linear-gradient(to bottom, rgba(232,168,124,0.25), rgba(232,168,124,0.06));
+  margin: 8px 0;
+}
+
+/* ── 카드 오른쪽: 본문 ── */
+.guide-card-body {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 16px;
+  padding: 28px 30px 30px;
+  margin-bottom: 20px;
+  transition: all 0.35s ease;
+  position: relative;
+  overflow: hidden;
+}
+.guide-card-body::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(232,168,124,0), transparent);
+  transition: all 0.35s ease;
+}
+
+/* 호버: 카드 전체 띄우기 */
+.guide-card:hover .guide-card-body {
+  background: rgba(255,255,255,0.07);
+  border-color: rgba(232,168,124,0.2);
+  transform: translateY(-3px);
+  box-shadow: 0 16px 48px rgba(0,0,0,0.35);
+}
+.guide-card:hover .guide-card-body::before {
+  background: linear-gradient(90deg, transparent, rgba(232,168,124,0.5), transparent);
+}
+.guide-card:hover .step-badge {
+  transform: scale(1.08);
+}
+
+/* CapCut 카드: 강조 테두리 */
+.guide-card--capcut .guide-card-body {
+  border-color: rgba(232,168,124,0.2);
+  background: rgba(232,168,124,0.04);
+}
+.guide-card--capcut:hover .guide-card-body {
+  border-color: rgba(232,168,124,0.4);
+  box-shadow: 0 20px 56px rgba(0,0,0,0.4), 0 0 0 1px rgba(232,168,124,0.15);
+}
+
+/* ── 카드 헤더 (아이콘 + 메타) ── */
+.guide-card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.guide-icon-wrap {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+  background: rgba(255,255,255,0.05);
+}
+.guide-icon--book  { background: rgba(100,160,120,0.15); }
+.guide-icon--ai    { background: rgba(100,140,220,0.15); }
+.guide-icon--banana{ background: rgba(255,210,60,0.12); }
+.guide-icon--voice { background: rgba(200,100,200,0.12); }
+.guide-icon--veo   { background: rgba(232,168,124,0.12); }
+.guide-icon--capcut{ background: rgba(232,80,80,0.12); }
+
+.guide-card-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 2px;
+}
+
+.guide-tool-tag {
+  display: inline-block;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(232,168,124,0.8);
+  background: rgba(232,168,124,0.1);
+  border-radius: 4px;
+  padding: 2px 8px;
+  width: fit-content;
+}
+.guide-tool-tag--final {
+  color: #fff;
+  background: rgba(232,168,124,0.35);
+}
+
+.guide-card-title {
+  font-family: 'Noto Serif KR', serif;
+  font-size: clamp(15px, 2.2vw, 18px);
+  font-weight: 700;
+  color: #f0ece4;
+  margin: 0;
+  line-height: 1.35;
+}
+
+/* ── 설명 텍스트 ── */
+.guide-card-desc {
+  font-size: 14px;
+  color: rgba(240,236,228,0.6);
+  line-height: 1.75;
+  margin: 0 0 16px;
+}
+
+/* ── 체크리스트 ── */
+.guide-checklist {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.guide-checklist li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13.5px;
+  color: rgba(240,236,228,0.72);
+  line-height: 1.5;
+}
+.check-icon {
+  color: #E8A87C;
+  font-size: 10px;
+  margin-top: 4px;
+  flex-shrink: 0;
+}
+
+/* ── 바로가기 버튼 ── */
+.guide-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 22px;
+  border-radius: 50px;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: none;
+  letter-spacing: 0.01em;
+  transition: all 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+  cursor: pointer;
+  border: none;
+}
+
+/* 아웃라인 버튼 (STEP01 - 가이드 없는 링크) */
+.guide-btn--outline {
+  color: rgba(240,236,228,0.7);
+  background: transparent;
+  border: 1.5px solid rgba(255,255,255,0.15);
+}
+.guide-btn--outline:hover {
+  color: #E8A87C;
+  border-color: rgba(232,168,124,0.5);
+  background: rgba(232,168,124,0.06);
+  transform: translateX(4px);
+}
+
+/* 프라이머리 버튼 (STEP02~05) */
+.guide-btn--primary {
+  color: #2C3E50;
+  background: #E8A87C;
+}
+.guide-btn--primary:hover {
+  background: #f0bc94;
+  transform: translateX(5px) scale(1.02);
+  box-shadow: 0 8px 24px rgba(232,168,124,0.35);
+}
+
+/* 파이널 버튼 (STEP06 CapCut) */
+.guide-btn--final {
+  color: #fff;
+  background: linear-gradient(135deg, #E8A87C, #d4805a);
+  box-shadow: 0 4px 18px rgba(232,168,124,0.25);
+  padding: 12px 28px;
+  font-size: 14px;
+}
+.guide-btn--final:hover {
+  background: linear-gradient(135deg, #f0bc94, #e08a62);
+  transform: translateX(5px) scale(1.03);
+  box-shadow: 0 10px 32px rgba(232,168,124,0.45);
+}
+
+/* 버튼 아이콘 */
+.btn-arrow {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  transition: transform 0.25s ease;
+}
+.guide-btn:hover .btn-arrow {
+  transform: translateX(3px);
+}
+
+/* ──────────────────────────────────────
+   CapCut 9단계 상세 리스트 (STEP 06 전용)
+   ────────────────────────────────────── */
+.capcut-steps {
+  background: rgba(0,0,0,0.2);
+  border: 1px solid rgba(232,168,124,0.12);
+  border-radius: 12px;
+  padding: 20px 22px;
+  margin-bottom: 22px;
+}
+
+.capcut-steps-title {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(232,168,124,0.75);
+  margin: 0 0 16px;
+  font-family: 'Courier New', monospace;
+}
+
+.capcut-step-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.capcut-step-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+  transition: background 0.2s;
+}
+.capcut-step-list li:last-child {
+  border-bottom: none;
+}
+.capcut-step-list li:hover {
+  background: rgba(232,168,124,0.04);
+  border-radius: 8px;
+  padding-left: 6px;
+  padding-right: 6px;
+}
+
+.capcut-step-num {
+  font-family: 'Courier New', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  color: #E8A87C;
+  background: rgba(232,168,124,0.12);
+  border-radius: 4px;
+  padding: 3px 7px;
+  flex-shrink: 0;
+  margin-top: 1px;
+  min-width: 28px;
+  text-align: center;
+  letter-spacing: 0.02em;
+}
+
+.capcut-step-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.capcut-step-info strong {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: rgba(240,236,228,0.88);
+}
+.capcut-step-info span {
+  font-size: 12.5px;
+  color: rgba(240,236,228,0.48);
+  line-height: 1.4;
+}
+
+/* ── 반응형: 태블릿 ── */
+@media (max-width: 768px) {
+  .guide-section {
+    padding: 64px 16px 72px;
+  }
+  .guide-card {
+    grid-template-columns: 60px 1fr;
+    gap: 0 16px;
+  }
+  .step-badge {
+    width: 48px;
+    height: 48px;
+  }
+  .step-num {
+    font-size: 14px;
+  }
+  .guide-card-body {
+    padding: 22px 20px 24px;
+  }
+  .guide-card-head {
+    gap: 12px;
+  }
+}
+
+/* ── 반응형: 모바일 ── */
+@media (max-width: 480px) {
+  .guide-section {
+    padding: 48px 12px 60px;
+  }
+  .guide-header {
+    margin-bottom: 44px;
+  }
+  .guide-card {
+    grid-template-columns: 52px 1fr;
+    gap: 0 12px;
+  }
+  .guide-card-aside {
+    padding-top: 22px;
+  }
+  .step-badge {
+    width: 44px;
+    height: 44px;
+  }
+  .step-label {
+    font-size: 6px;
+  }
+  .step-num {
+    font-size: 13px;
+  }
+  .guide-card-body {
+    padding: 18px 16px 20px;
+    border-radius: 12px;
+  }
+  .guide-icon-wrap {
+    width: 38px;
+    height: 38px;
+    font-size: 17px;
+  }
+  .guide-card-title {
+    font-size: 15px;
+  }
+  .guide-card-desc {
+    font-size: 13px;
+  }
+  .guide-checklist li {
+    font-size: 13px;
+  }
+  .capcut-steps {
+    padding: 16px 14px;
+  }
+  .guide-btn {
+    width: 100%;
+    justify-content: center;
+  }
+  .guide-btn--final {
+    padding: 13px 24px;
+  }
+}
 
   /* COMMUNITY */
   .community-layout { display:grid; grid-template-columns:1fr 320px; gap:32px; }
@@ -313,72 +810,294 @@
 </div>
 
 <!-- GUIDE -->
-<div id="section-guide" class="section">
-  <div class="container">
-    <div class="guide-hero">
-      <h2>📚 <em>Book → AI Video</em> 완전 정복 가이드</h2>
-      <p>책 한 줄에서 숏폼 영상까지, 4가지 AI 도구로 완성하는 창작 파이프라인</p>
+<!-- ===== 단계별 상세 가이드 섹션 (교체 영역 시작) ===== -->
+<section id="guide" class="guide-section">
+  <div class="guide-container">
+
+    <!-- 섹션 헤더 -->
+    <div class="guide-header">
+      <span class="guide-eyebrow">STEP BY STEP</span>
+      <h2 class="guide-title">📋 단계별 상세 가이드</h2>
+      <p class="guide-subtitle">책 한 줄에서 숏폼 영상까지 — 6단계 AI 창작 파이프라인을 따라가 보세요</p>
     </div>
-    <div class="section-title" style="margin-bottom:8px;">🔄 제작 파이프라인</div>
-    <div class="section-sub" style="margin-bottom:24px;">총 4단계 AI 도구를 순서대로 활용하세요</div>
-    <div class="pipeline">
-      <div class="pipeline-step"><div class="step-num">1</div><div class="step-tool">Nanobanana</div><div class="step-title">이미지 생성</div><div class="step-desc">책 속 장면을 묘사하는 AI 이미지를 생성합니다</div></div>
-      <div class="pipeline-step"><div class="step-num">2</div><div class="step-tool">ChatGPT</div><div class="step-title">프롬프트 작성</div><div class="step-desc">영상화할 장면의 모션 프롬프트를 최적화합니다</div></div>
-      <div class="pipeline-step"><div class="step-num">3</div><div class="step-tool">Runway / Kling / Pika</div><div class="step-title">영상 생성</div><div class="step-desc">이미지를 AI 영상 모델로 움직이는 클립으로 변환합니다</div></div>
-      <div class="pipeline-step"><div class="step-num">4</div><div class="step-tool">CapCut</div><div class="step-title">편집 & 완성</div><div class="step-desc">9단계 CapCut 편집으로 숏폼 형식으로 완성합니다</div></div>
-    </div>
-    <div class="section-title" style="margin-bottom:8px;">📋 단계별 상세 가이드</div>
-    <div class="section-sub" style="margin-bottom:24px;">각 도구의 핵심 사용법을 단계별로 안내합니다</div>
-    <div class="guide-cards">
-      <div class="guide-card">
-        <div class="guide-card-header"><div class="guide-card-icon">🍌</div><div><h3>Nanobanana 이미지 생성</h3><p>STEP 1 · AI 이미지 도구</p></div></div>
-        <div class="guide-card-body"><ul class="guide-step-list">
-          <li><span class="num">1</span>책에서 영상화할 장면 1~3문장 선정</li>
-          <li><span class="num">2</span>Nanobanana 접속 후 새 프로젝트 생성</li>
-          <li><span class="num">3</span>장면 분위기·색감·시점 키워드 입력</li>
-          <li><span class="num">4</span>스타일: Cinematic / Film Grain 권장</li>
-          <li><span class="num">5</span>16:9 또는 9:16 비율로 이미지 생성</li>
-          <li><span class="num">6</span>최소 3장 생성 후 최적 이미지 선별</li>
-        </ul></div>
-      </div>
-      <div class="guide-card">
-        <div class="guide-card-header"><div class="guide-card-icon">🤖</div><div><h3>ChatGPT 프롬프트 최적화</h3><p>STEP 2 · 프롬프트 엔지니어링</p></div></div>
-        <div class="guide-card-body"><ul class="guide-step-list">
-          <li><span class="num">1</span>선정한 장면을 ChatGPT에 붙여넣기</li>
-          <li><span class="num">2</span>"이 장면을 Runway용 영상 프롬프트로 작성해줘" 요청</li>
-          <li><span class="num">3</span>카메라 무브먼트 명시 (slow zoom in, pan right 등)</li>
-          <li><span class="num">4</span>날씨·조명·시간대 조건 추가</li>
-          <li><span class="num">5</span>영어 프롬프트 최종 정리 (100자 내외)</li>
-        </ul></div>
-      </div>
-      <div class="guide-card">
-        <div class="guide-card-header"><div class="guide-card-icon">🎞️</div><div><h3>Runway / Kling / Pika 영상 생성</h3><p>STEP 3 · AI 영상 생성 도구</p></div></div>
-        <div class="guide-card-body"><ul class="guide-step-list">
-          <li><span class="num">1</span>Nanobanana 이미지를 도구에 업로드</li>
-          <li><span class="num">2</span>ChatGPT 프롬프트 입력칸에 붙여넣기</li>
-          <li><span class="num">3</span>영상 길이: 4초 또는 8초 선택</li>
-          <li><span class="num">4</span>Motion Strength: 중간~강 (3~4단계)</li>
-          <li><span class="num">5</span>Generate → 결과 확인 후 최적 클립 저장</li>
-          <li><span class="num">6</span>필요시 재생성 (Credits 관리 주의)</li>
-        </ul></div>
-      </div>
-      <div class="guide-card">
-        <div class="guide-card-header"><div class="guide-card-icon">✂️</div><div><h3>CapCut 9단계 편집 워크플로우</h3><p>STEP 4 · 최종 편집 완성</p></div></div>
-        <div class="guide-card-body"><ul class="guide-step-list">
-          <li><span class="num">1</span>새 프로젝트 생성 (9:16 세로 / 16:9 가로)</li>
-          <li><span class="num">2</span>AI 영상 클립 순서대로 타임라인 배치</li>
-          <li><span class="num">3</span>클립 간 트랜지션 추가 (Fade / Dissolve)</li>
-          <li><span class="num">4</span>책 원문 자막 추가 (감성 폰트 선택)</li>
-          <li><span class="num">5</span>배경음악 추가 (저작권 프리 음원)</li>
-          <li><span class="num">6</span>색보정 LUT 적용 (Cinematic / Moody)</li>
-          <li><span class="num">7</span>볼륨 밸런스 조정 (음악 -12dB 권장)</li>
-          <li><span class="num">8</span>시작·끝 페이드 아웃 효과 적용</li>
-          <li><span class="num">9</span>1080p / 60fps 고화질로 최종 내보내기</li>
-        </ul></div>
-      </div>
-    </div>
-  </div>
-</div>
+
+    <!-- 수직 타임라인 카드 그리드 -->
+    <div class="guide-grid">
+
+      <!-- STEP 01 -->
+      <article class="guide-card" data-step="01">
+        <div class="guide-card-aside">
+          <div class="step-badge">
+            <span class="step-label">STEP</span>
+            <span class="step-num">01</span>
+          </div>
+          <div class="step-connector"></div>
+        </div>
+        <div class="guide-card-body">
+          <div class="guide-card-head">
+            <div class="guide-icon-wrap guide-icon--book">📖</div>
+            <div class="guide-card-meta">
+              <span class="guide-tool-tag">기획 & 구성</span>
+              <h3 class="guide-card-title">독서 영상 제작 가이드</h3>
+            </div>
+          </div>
+          <p class="guide-card-desc">
+            읽은 책에서 영상화할 핵심 장면을 선정하고, 쇼츠 포맷에 맞는 대본을 작성합니다. 
+            시청자를 사로잡는 후킹(Hooking) 구조와 장면 구성의 기초를 배웁니다.
+          </p>
+          <ul class="guide-checklist">
+            <li><span class="check-icon">✦</span> 책 선정 및 핵심 내용 1~3문장 요약</li>
+            <li><span class="check-icon">✦</span> 숏폼 구조 이해: 후크 → 본론 → 마무리</li>
+            <li><span class="check-icon">✦</span> 영상 대본 초안 및 장면(씬) 구성표 작성</li>
+            <li><span class="check-icon">✦</span> 쇼츠(9:16) 비율 기초 개념 학습</li>
+          </ul>
+          <a href="#" class="guide-btn guide-btn--outline" target="_blank" rel="noopener">
+            <span>가이드 문서 보기</span>
+            <svg viewBox="0 0 20 20" fill="none" class="btn-arrow"><path d="M4 10h12M10 4l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
+      </article>
+
+      <!-- STEP 02 -->
+      <article class="guide-card" data-step="02">
+        <div class="guide-card-aside">
+          <div class="step-badge step-badge--accent">
+            <span class="step-label">STEP</span>
+            <span class="step-num">02</span>
+          </div>
+          <div class="step-connector"></div>
+        </div>
+        <div class="guide-card-body">
+          <div class="guide-card-head">
+            <div class="guide-icon-wrap guide-icon--ai">🤖</div>
+            <div class="guide-card-meta">
+              <span class="guide-tool-tag">AI 대본 작성</span>
+              <h3 class="guide-card-title">ChatGPT로 영상 대본 작성</h3>
+            </div>
+          </div>
+          <p class="guide-card-desc">
+            AI에게 전문 크리에이터 페르소나를 부여하고, 핵심 내용을 바탕으로 
+            시청자 감성을 자극하는 고품질 영상 스크립트를 추출합니다.
+          </p>
+          <ul class="guide-checklist">
+            <li><span class="check-icon">✦</span> 페르소나 부여: "북튜버 전문가처럼 작성해줘"</li>
+            <li><span class="check-icon">✦</span> 핵심 장면 묘사 문장 ChatGPT에 입력</li>
+            <li><span class="check-icon">✦</span> 자막용 내레이션 스크립트 최적화</li>
+            <li><span class="check-icon">✦</span> 영상 프롬프트용 영어 장면 묘사 추출</li>
+          </ul>
+          <a href="https://chatgpt.com" class="guide-btn guide-btn--primary" target="_blank" rel="noopener">
+            <span>ChatGPT 바로가기</span>
+            <svg viewBox="0 0 20 20" fill="none" class="btn-arrow"><path d="M4 10h12M10 4l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
+      </article>
+
+      <!-- STEP 03 -->
+      <article class="guide-card" data-step="03">
+        <div class="guide-card-aside">
+          <div class="step-badge step-badge--accent">
+            <span class="step-label">STEP</span>
+            <span class="step-num">03</span>
+          </div>
+          <div class="step-connector"></div>
+        </div>
+        <div class="guide-card-body">
+          <div class="guide-card-head">
+            <div class="guide-icon-wrap guide-icon--banana">🍌</div>
+            <div class="guide-card-meta">
+              <span class="guide-tool-tag">AI 이미지 생성</span>
+              <h3 class="guide-card-title">나노바나나(NanoBanana) 이미지 생성</h3>
+            </div>
+          </div>
+          <p class="guide-card-desc">
+            ChatGPT가 작성한 영어 장면 묘사 프롬프트를 활용해, 
+            일관된 화풍의 고품질 책 장면 이미지를 생성합니다.
+          </p>
+          <ul class="guide-checklist">
+            <li><span class="check-icon">✦</span> 나노바나나 접속 후 새 프로젝트 생성</li>
+            <li><span class="check-icon">✦</span> 스타일: Cinematic / Film Grain 권장</li>
+            <li><span class="check-icon">✦</span> 비율: 9:16(세로) 또는 16:9(가로) 설정</li>
+            <li><span class="check-icon">✦</span> 장면당 최소 3장 생성 후 최적 이미지 선별</li>
+          </ul>
+          <a href="https://nanobanana.com" class="guide-btn guide-btn--primary" target="_blank" rel="noopener">
+            <span>나노바나나 바로가기</span>
+            <svg viewBox="0 0 20 20" fill="none" class="btn-arrow"><path d="M4 10h12M10 4l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
+      </article>
+
+      <!-- STEP 04 -->
+      <article class="guide-card" data-step="04">
+        <div class="guide-card-aside">
+          <div class="step-badge step-badge--accent">
+            <span class="step-label">STEP</span>
+            <span class="step-num">04</span>
+          </div>
+          <div class="step-connector"></div>
+        </div>
+        <div class="guide-card-body">
+          <div class="guide-card-head">
+            <div class="guide-icon-wrap guide-icon--voice">🎙️</div>
+            <div class="guide-card-meta">
+              <span class="guide-tool-tag">AI 내레이션 제작</span>
+              <h3 class="guide-card-title">AI 음성으로 내레이션 제작</h3>
+            </div>
+          </div>
+          <p class="guide-card-desc">
+            작성된 한국어 내레이션 대본을 ElevenLabs의 자연스러운 AI 음성(TTS)으로 변환하여, 
+            영상에 사용할 감성적인 오디오 파일을 준비합니다.
+          </p>
+          <ul class="guide-checklist">
+            <li><span class="check-icon">✦</span> ElevenLabs 접속 및 음성 모델 선택</li>
+            <li><span class="check-icon">✦</span> 내레이션 대본 입력 후 음성 미리듣기</li>
+            <li><span class="check-icon">✦</span> 감정 강도(Stability / Clarity) 조절</li>
+            <li><span class="check-icon">✦</span> MP3 파일로 다운로드 후 CapCut에 임포트</li>
+          </ul>
+          <a href="https://elevenlabs.io" class="guide-btn guide-btn--primary" target="_blank" rel="noopener">
+            <span>AI 보이스 생성</span>
+            <svg viewBox="0 0 20 20" fill="none" class="btn-arrow"><path d="M4 10h12M10 4l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
+      </article>
+
+      <!-- STEP 05 -->
+      <article class="guide-card" data-step="05">
+        <div class="guide-card-aside">
+          <div class="step-badge step-badge--accent">
+            <span class="step-label">STEP</span>
+            <span class="step-num">05</span>
+          </div>
+          <div class="step-connector"></div>
+        </div>
+        <div class="guide-card-body">
+          <div class="guide-card-head">
+            <div class="guide-icon-wrap guide-icon--veo">🎞️</div>
+            <div class="guide-card-meta">
+              <span class="guide-tool-tag">AI 영상 생성</span>
+              <h3 class="guide-card-title">Veo 3.1로 AI 영상 제작</h3>
+            </div>
+          </div>
+          <p class="guide-card-desc">
+            Google DeepMind의 최신 AI 영상 모델 Veo 3.1을 활용하여, 
+            나노바나나 이미지를 생동감 넘치는 고품질 영상 클립으로 변환합니다.
+          </p>
+          <ul class="guide-checklist">
+            <li><span class="check-icon">✦</span> 나노바나나 이미지 업로드 (Image-to-Video)</li>
+            <li><span class="check-icon">✦</span> ChatGPT 영어 프롬프트 입력 (100자 내외)</li>
+            <li><span class="check-icon">✦</span> 카메라 무브먼트 지정: slow zoom / pan right</li>
+            <li><span class="check-icon">✦</span> 클립 길이 4~8초 설정 후 생성 및 저장</li>
+          </ul>
+          <a href="https://deepmind.google/technologies/veo/" class="guide-btn guide-btn--primary" target="_blank" rel="noopener">
+            <span>Veo 3.1 바로가기</span>
+            <svg viewBox="0 0 20 20" fill="none" class="btn-arrow"><path d="M4 10h12M10 4l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
+      </article>
+
+      <!-- STEP 06 — CapCut (상세 리스트 포함) -->
+      <article class="guide-card guide-card--capcut" data-step="06">
+        <div class="guide-card-aside">
+          <div class="step-badge step-badge--final">
+            <span class="step-label">STEP</span>
+            <span class="step-num">06</span>
+          </div>
+          <!-- 마지막 단계이므로 connector 없음 -->
+        </div>
+        <div class="guide-card-body">
+          <div class="guide-card-head">
+            <div class="guide-icon-wrap guide-icon--capcut">✂️</div>
+            <div class="guide-card-meta">
+              <span class="guide-tool-tag guide-tool-tag--final">최종 편집 완성</span>
+              <h3 class="guide-card-title">CapCut으로 영상 편집</h3>
+            </div>
+          </div>
+          <p class="guide-card-desc">
+            모든 클립, 내레이션, 자막을 CapCut에 모아 숏폼 영상을 완성합니다. 
+            아래 9단계 체크리스트를 순서대로 따라 고화질로 내보내기 하세요.
+          </p>
+
+          <!-- CapCut 전용 9단계 상세 리스트 -->
+          <div class="capcut-steps">
+            <h4 class="capcut-steps-title">⚙️ 9단계 편집 워크플로우</h4>
+            <ol class="capcut-step-list">
+              <li>
+                <span class="capcut-step-num">01</span>
+                <div class="capcut-step-info">
+                  <strong>새 프로젝트 생성</strong>
+                  <span>9:16 세로 / 1080×1920px 비율 설정</span>
+                </div>
+              </li>
+              <li>
+                <span class="capcut-step-num">02</span>
+                <div class="capcut-step-info">
+                  <strong>클립 타임라인 배치</strong>
+                  <span>AI 영상 클립을 스토리보드 순서대로 배열</span>
+                </div>
+              </li>
+              <li>
+                <span class="capcut-step-num">03</span>
+                <div class="capcut-step-info">
+                  <strong>트랜지션 효과 추가</strong>
+                  <span>클립 간 Fade / Dissolve 전환 효과 삽입</span>
+                </div>
+              </li>
+              <li>
+                <span class="capcut-step-num">04</span>
+                <div class="capcut-step-info">
+                  <strong>내레이션 오디오 삽입</strong>
+                  <span>ElevenLabs MP3 파일 임포트 후 타임 코드 정렬</span>
+                </div>
+              </li>
+              <li>
+                <span class="capcut-step-num">05</span>
+                <div class="capcut-step-info">
+                  <strong>책 원문 자막 추가</strong>
+                  <span>감성 폰트 선택, 화면 하단 자막 스타일 적용</span>
+                </div>
+              </li>
+              <li>
+                <span class="capcut-step-num">06</span>
+                <div class="capcut-step-info">
+                  <strong>배경음악(BGM) 삽입</strong>
+                  <span>저작권 프리 음원, 볼륨 -12dB로 조정</span>
+                </div>
+              </li>
+              <li>
+                <span class="capcut-step-num">07</span>
+                <div class="capcut-step-info">
+                  <strong>색보정 LUT 적용</strong>
+                  <span>Cinematic / Moody 필터로 분위기 통일</span>
+                </div>
+              </li>
+              <li>
+                <span class="capcut-step-num">08</span>
+                <div class="capcut-step-info">
+                  <strong>페이드 인/아웃 처리</strong>
+                  <span>시작과 끝 0.5초 페이드 아웃 효과 적용</span>
+                </div>
+              </li>
+              <li>
+                <span class="capcut-step-num">09</span>
+                <div class="capcut-step-info">
+                  <strong>고화질 내보내기</strong>
+                  <span>1080p / 60fps MP4로 최종 렌더링</span>
+                </div>
+              </li>
+            </ol>
+          </div>
+
+          <a href="https://www.capcut.com" class="guide-btn guide-btn--final" target="_blank" rel="noopener">
+            <span>캡컷 웹 편집기 열기</span>
+            <svg viewBox="0 0 20 20" fill="none" class="btn-arrow"><path d="M4 10h12M10 4l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
+      </article>
+
+    </div><!-- /.guide-grid -->
+  </div><!-- /.guide-container -->
+</section>
+<!-- ===== 단계별 상세 가이드 섹션 (교체 영역 끝) ===== -->
+
 
 <!-- COMMUNITY -->
 <div id="section-community" class="section">
